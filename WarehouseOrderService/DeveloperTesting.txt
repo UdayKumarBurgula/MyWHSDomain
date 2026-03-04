@@ -1,0 +1,44 @@
+https://localhost:7053
+
+
+curl -X POST http://localhost:5088/orders \
+-H "Content-Type: application/json" \
+-d '{
+  "customerId": "11111111-1111-1111-1111-111111111111",
+  "lines": [
+    {
+      "lineNumber": 1,
+      "sku": "ITEM-001",
+      "quantity": 5
+    },
+    {
+      "lineNumber": 2,
+      "sku": "ITEM-002",
+      "quantity": 3
+    }
+  ]
+}'
+
+
+curl http://localhost:5088/orders/5e71f7f2-b6f2-4b8a-b2cc-8a9c7fd3fcd7 
+
+curl -X POST http://localhost:7053/orders \
+-H "Content-Type: application/json" \
+-d '{
+  "customerId": "11111111-1111-1111-1111-111111111111",
+  "lines": [
+    {
+      "lineNumber": 1,
+      "sku": "ITEM-001",
+      "quantity": 2
+    },
+    {
+      "lineNumber": 2,
+      "sku": "ITEM-001",
+      "quantity": 3
+    }
+  ]
+}'
+
+
+curl -i http://localhost:5000/orders/{id}

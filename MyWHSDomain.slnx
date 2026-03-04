@@ -8,4 +8,5 @@
     <Project Path="InventoryService/InventoryService.csproj" />
     <Project Path="OrderService/OrderService.csproj" />
   </Folder>
+  <Project Path="WarehouseOrderService/WarehouseOrderService.csproj" />
 </Solution>
