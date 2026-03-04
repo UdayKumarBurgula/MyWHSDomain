@@ -1,4 +1,7 @@
-﻿# My Microservices Solution
+﻿
+# My Microservices Solution : 1. Create solution + services
+# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 
 mkdir MyMicroservices
 cd MyMicroservices
@@ -15,6 +18,9 @@ dotnet new web -n ApiGateway
 
 dotnet add ApiGateway package Yarp.ReverseProxy
 
+
+Fix the exception
+--------------------------
 C:\Users\<you>\AppData\Roaming\NuGet\
 <Package pattern="Yarp.ReverseProxy" />
 error: NU1100: Unable to resolve 'Yarp.ReverseProxy (>= 2.3.0)' for 'net10.0'. PackageSourceMapping is enabled, 
@@ -23,6 +29,86 @@ incompatible with 'all' frameworks in project 'MyPracticeMicroservices\ApiGatewa
 
 dotnet sln add ApiGateway/ApiGateway.csproj
 
+
+# 2. Make each service Minimal API + OpenAPI + Health 
+    --> OrderService/Program.cs
+    --> InventoryService/Program.cs
+
+# 3. Run both
+dotnet run --project OrderService
+dotnet run --project InventoryService
+
+# 4. Add an API Gateway (optional, but great for learning) 
+Use YARP (reverse proxy).
+
+dotnet new web -n ApiGateway
+dotnet add ApiGateway package Yarp.ReverseProxy
+dotnet sln add ApiGateway/ApiGateway.csproj
+
+ApiGateway/Program.cs
+ApiGateway/appsettings.json
+
+# 5. Docker Compose (run everything together)
+
+Add Dockerfile per service (default templates are fine) and a docker-compose.yml like:
+
+docker compose up --build
+
+# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+
+How to add docker file explain step by step
+----------------------------------------------------
+
+assume your solution looks like:
+
+MyPracticeMicroservices/
+  MyPracticeMicroservices.sln
+  OrderService/OrderService.csproj
+  InventoryService/InventoryService.csproj
+  ApiGateway/ApiGateway.csproj
+
+
+# ---------------------------------------------------------------------------
+
+Step 1 — Add a Dockerfile to each service
+1A) OrderService/Dockerfile - Create a file named Dockerfile inside OrderService/:
+1B) InventoryService/Dockerfile - Create InventoryService/Dockerfile:
+1B) InventoryService/Dockerfile - Create ApiGateway/Dockerfile:
+
+Step 2 — Add appsettings.json routing for ApiGateway (YARP)
+In ApiGateway/appsettings.json ensure routes point to docker service names (not localhost):
+
+Step 3 — Create docker-compose.yml in solution root
+Create MyPracticeMicroservices/docker-compose.yml:
+
+Step 4 — Build and run with Docker Compose
+
+From solution root:
+docker compose up --build
+
+You should see 3 containers start.
+
+Step 5 — Test endpoints
+-------------------------
+
+Call through the gateway:
+
+
+# Create order
+curl -X POST http://localhost:5000/orders \
+  -H "Content-Type: application/json" \
+  -d "{\"customerId\":\"00000000-0000-0000-0000-000000000001\",\"lines\":[{\"sku\":\"SKU-1\",\"quantity\":2}]}"
+
+# Reserve inventory
+curl -X POST http://localhost:5000/inventory/reserve \
+  -H "Content-Type: application/json" \
+  -d "{\"sku\":\"SKU-1\",\"quantity\":2}"
+Step 6 — Stop containers
+
+docker compose down
+
+# ---------------------------------------------------------------------------
 
 
 MyPracticeMicroservices>curl -X POST http://localhost:5000/orders  -H "Content-Type: application/json" -d "{\"customerId\":\"00000000-0000-0000-0000-000000000001\",\"lines\":[{\"sku\":\"SKU-1\",\"quantity\":2}]}"
@@ -38,6 +124,8 @@ MyPracticeMicroservices>docker compose down
 
 MyPracticeMicroservices>
 
+# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 
 # MyPracticeMicroservices2 : 
 
